@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة التحكم | الأستاذ الدكتور محمد سلمان فياض الخزاعلة</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { DEFAULT: '#0F172A', light: '#1E293B', soft: '#334155' },
+            gold: { DEFAULT: '#C5A059', light: '#D9BC7E', dark: '#9F7E3D', soft: '#FBF7EE' },
+            offwhite: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['Tajawal', 'sans-serif'],
+            amiri: ['Amiri', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body { font-family: 'Tajawal', sans-serif; background-color: #F8FAFC; color: #0F172A; overflow-x: hidden; }
+    .font-amiri { font-family: 'Amiri', serif; }
+    .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2"></div>
+
+  <main class="flex-grow py-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Login Form -->
+      <div id="admin-login-box" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 shadow-xl p-8 fade-in">
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 rounded-2xl bg-navy text-gold flex items-center justify-center text-2xl mx-auto mb-4 shadow">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <h2 class="font-amiri text-2xl font-bold text-navy">لوحة التحكم الخاصة</h2>
+          <p class="text-slate-500 text-sm mt-1">سجّل الدخول باستخدام البريد الإلكتروني وكلمة المرور</p>
+        </div>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-bold text-navy mb-1">البريد الإلكتروني</label>
+            <input type="email" id="login-email" required dir="ltr" placeholder="admin@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-navy mb-1">كلمة المرور</label>
+            <input type="password" id="login-password" required dir="ltr" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-gold" />
+          </div>
+          <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-bold shadow transition">
+            <i class="fa-solid fa-right-to-bracket ml-1.5 text-gold"></i> دخول آمن
+          </button>
+        </form>
+        <div class="mt-5 text-center">
+          <a href="./index.html" class="text-sm text-slate-500 hover:text-navy font-medium transition">
+            <i class="fa-solid fa-arrow-right ml-1"></i> العودة للموقع
+          </a>
+        </div>
+      </div>
+
+      <!-- Authenticated Admin Dashboard -->
+      <div id="admin-dashboard" class="hidden space-y-6 fade-in">
+        <div class="bg-navy text-white rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4 shadow-lg border-b-4 border-gold">
+          <div>
+            <h1 class="font-amiri text-2xl sm:text-3xl font-bold">لوحة التحكم السحابية</h1>
+            <p class="text-slate-300 text-sm mt-0.5" id="admin-user-email"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="./index.html" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition">
+              <i class="fa-solid fa-globe ml-1.5 text-gold"></i> العودة للموقع
+            </a>
+            <button onclick="handleAdminLogout()" class="px-4 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/40 border border-red-400/40 text-red-100 text-sm font-bold transition">
+              <i class="fa-solid fa-right-from-bracket ml-1.5"></i> تسجيل خروج
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+          <button onclick="switchAdminTab('articles')" id="adm-tab-articles" class="adm-tab-btn flex-1 min-w-[140px] py-3 px-4 rounded-xl font-bold text-sm bg-navy text-white transition">
+            <i class="fa-solid fa-newspaper ml-1.5"></i> المقالات والمدونة
+          </button>
+          <button onclick="switchAdminTab('profile')" id="adm-tab-profile" class="adm-tab-btn flex-1 min-w-[140px] py-3 px-4 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 transition">
+            <i class="fa-solid fa-user-gear ml-1.5"></i> الملف الشخصي والروابط
+          </button>
+          <button onclick="switchAdminTab('cv')" id="adm-tab-cv" class="adm-tab-btn flex-1 min-w-[140px] py-3 px-4 rounded-xl font-bold text-sm text-slate-600 hover:bg-slate-100 transition">
+            <i class="fa-solid fa-file-pen ml-1.5"></i> تعديل السيرة الذاتية
+          </button>
+        </div>
+
+        <!-- Tab 1: Articles -->
+        <div id="adm-panel-articles" class="adm-panel space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <h2 id="art-form-title" class="font-amiri text-2xl font-bold text-navy mb-5 flex items-center gap-2">
+              <i class="fa-solid fa-pen-to-square text-gold"></i> نشر مقال جديد
+            </h2>
+            <form id="article-form" onsubmit="saveArticle(event)" class="space-y-4">
+              <input type="hidden" id="edit-article-id" value="" />
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-bold text-navy mb-1">عنوان المقال</label>
+                  <input type="text" id="art-title" required placeholder="اكتب عنوان المقال..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-gold" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-navy mb-1">التصنيف</label>
+                  <select id="art-category" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-gold">
+                    <option value="أصول التربية">أصول التربية</option>
+                    <option value="التعليم العالي">التعليم العالي</option>
+                    <option value="مقالات عامة">مقالات عامة</option>
+                    <option value="شعر وأدب">شعر وأدب</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-bold text-navy mb-1">ملخص قصير</label>
+                  <input type="text" id="art-excerpt" required placeholder="ملخص يظهر في الشريط الرئيسي وبطاقة المقال..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-gold" />
+                </div>
+                <div>
+                  <label class="block text-sm font-bold text-navy mb-1">التاريخ</label>
+                  <input type="date" id="art-date" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-gold" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-navy mb-1">نص المقال الكامل</label>
+                <textarea id="art-content" rows="7" required placeholder="اكتب نص المقال كاملاً هنا..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-gold"></textarea>
+              </div>
+              <div class="flex flex-wrap gap-3">
+                <button type="submit" class="px-6 py-3 rounded-xl bg-gold hover:bg-gold-dark text-white font-bold shadow transition">
+                  <i class="fa-solid fa-paper-plane ml-1.5"></i> <span id="art-submit-text">نشر المقال</span>
+                </button>
+                <button type="button" id="art-cancel-btn" onclick="resetArticleForm()" class="hidden px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold transition">إلغاء التعديل</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+            <h2 class="font-amiri text-2xl font-bold text-navy mb-4">إدارة المقالات المنشورة</h2>
+            <div id="admin-articles-list" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Profile -->
+        <div id="adm-panel-profile" class="adm-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <h2 class="font-amiri text-2xl font-bold text-navy mb-5 flex items-center gap-2">
+            <i class="fa-solid fa-id-badge text-gold"></i> بيانات الملف الشخصي والمنصات والروابط
+          </h2>
+          <form onsubmit="saveProfile(event)" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-bold text-navy mb-1">الاسم الكامل</label>
+                <input type="text" id="prof-name" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-navy mb-1">مجال الاختصاص</label>
+                <input type="text" id="prof-specialty" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-gold" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-sm font-bold text-navy mb-1">النبذة التعريفية</label>
+                <textarea id="prof-bio" rows="3" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-gold"></textarea>
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-navy mb-1">رابط الصورة الشخصية (URL)</label>
+                <input type="url" id="prof-photo" dir="ltr" placeholder="https://..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="block text-sm font-bold text-navy mb-1">أو رفع صورة من الجهاز</label>
+                <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-offwhite text-sm" />
+              </div>
+            </div>
+
+            <hr class="border-slate-200" />
+            <h3 class="font-bold text-navy text-lg">المنصات الأكاديمية</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-sm font-bold text-navy mb-1">رابط Google Scholar</label><input type="url" id="prof-scholar-url" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">استشهادات Google Scholar</label><input type="text" id="prof-scholar-cit" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">أبحاث Google Scholar</label><input type="text" id="prof-scholar-pubs" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">مؤشر h-index</label><input type="text" id="prof-scholar-hindex" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">رابط ResearchGate</label><input type="url" id="prof-rg-url" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">قراءات ResearchGate</label><input type="text" id="prof-rg-reads" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">منشورات ResearchGate</label><input type="text" id="prof-rg-pubs" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">توصيات ResearchGate</label><input type="text" id="prof-rg-recs" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">رابط ORCID / Scopus</label><input type="url" id="prof-orcid-url" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">معرّف ORCID ID</label><input type="text" id="prof-orcid-id" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+            </div>
+
+            <hr class="border-slate-200" />
+            <h3 class="font-bold text-navy text-lg">روابط التواصل الاجتماعي</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div><label class="block text-sm font-bold text-navy mb-1">البريد الإلكتروني</label><input type="email" id="prof-email" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">رابط LinkedIn</label><input type="url" id="prof-linkedin" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">رابط Facebook</label><input type="url" id="prof-facebook" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">رابط X / Twitter</label><input type="url" id="prof-twitter" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+              <div><label class="block text-sm font-bold text-navy mb-1">رابط YouTube</label><input type="url" id="prof-youtube" dir="ltr" class="w-full px-4 py-2.5 rounded-xl border border-slate-300" /></div>
+            </div>
+
+            <button type="submit" class="px-6 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-bold shadow transition">
+              <i class="fa-solid fa-floppy-disk ml-1.5 text-gold"></i> حفظ الملف الشخصي والروابط
+            </button>
+          </form>
+        </div>
+
+        <!-- Tab 3: CV -->
+        <div id="adm-panel-cv" class="adm-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+          <h2 class="font-amiri text-2xl font-bold text-navy mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-file-pen text-gold"></i> تعديل محتوى السيرة الذاتية
+          </h2>
+          <p class="text-sm text-slate-500 mb-4">يمكنك كتابة النص الكامل للسيرة الذاتية وتنسيقه بأسطر واضحة، وسيظهر مباشرة في صفحة السيرة الذاتية للزوار.</p>
+          <form onsubmit="saveCV(event)" class="space-y-4">
+            <textarea id="edit-cv-content" rows="16" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:border-gold leading-relaxed"></textarea>
+            <button type="submit" class="px-6 py-3 rounded-xl bg-navy hover:bg-navy-light text-white font-bold shadow transition">
+              <i class="fa-solid fa-floppy-disk ml-1.5 text-gold"></i> حفظ السيرة الذاتية
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, query, orderBy, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCj79sepbexeMYKJVdIg2QKjGeNgm700Ww",
+      authDomain: "prof-8ce5b.firebaseapp.com",
+      projectId: "prof-8ce5b",
+      storageBucket: "prof-8ce5b.firebasestorage.app",
+      messagingSenderId: "888397530882",
+      appId: "1:888397530882:web:5322b148ca45f7d1a5e41b",
+      measurementId: "G-4G3QJH793X"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const articlesCol = collection(db, 'articles');
+    const profileDocRef = doc(db, 'settings', 'profile');
+
+    let articles = [];
+    let profile = {};
+    let currentUser = null;
+    let uploadedPhotoBase64 = null;
+
+    window.showToast = (msg, type = 'success') => {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `${type === 'error' ? 'bg-red-700' : 'bg-navy border border-gold'} text-white px-5 py-3 rounded-xl shadow-xl text-sm font-bold flex items-center gap-2 fade-in`;
+      el.innerHTML = `<i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-gold'}"></i><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    window.switchAdminTab = (tab) => {
+      document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`adm-panel-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.adm-tab-btn').forEach(b => {
+        b.classList.remove('bg-navy', 'text-white');
+        b.classList.add('text-slate-600');
+      });
+      document.getElementById(`adm-tab-${tab}`).classList.add('bg-navy', 'text-white');
+      document.getElementById(`adm-tab-${tab}`).classList.remove('text-slate-600');
+    };
+
+    function fillProfileForm() {
+      document.getElementById('prof-name').value = profile.name || '';
+      document.getElementById('prof-specialty').value = profile.specialty || '';
+      document.getElementById('prof-bio').value = profile.bio || '';
+      document.getElementById('prof-photo').value = (profile.photoUrl && !profile.photoUrl.startsWith('data:')) ? profile.photoUrl : '';
+      document.getElementById('prof-scholar-url').value = profile.scholarUrl || '';
+      document.getElementById('prof-scholar-cit').value = profile.scholarCitations || '';
+      document.getElementById('prof-scholar-pubs').value = profile.scholarPubs || '';
+      document.getElementById('prof-scholar-hindex').value = profile.scholarHindex || '';
+      document.getElementById('prof-rg-url').value = profile.rgUrl || '';
+      document.getElementById('prof-rg-reads').value = profile.rgReads || '';
+      document.getElementById('prof-rg-pubs').value = profile.rgPubs || '';
+      document.getElementById('prof-rg-recs').value = profile.rgRecs || '';
+      document.getElementById('prof-orcid-url').value = profile.orcidUrl || '';
+      document.getElementById('prof-orcid-id').value = profile.orcidId || '';
+      document.getElementById('prof-email').value = profile.email || '';
+      document.getElementById('prof-linkedin').value = profile.linkedin || '';
+      document.getElementById('prof-facebook').value = profile.facebook || '';
+      document.getElementById('prof-twitter').value = profile.twitter || '';
+      document.getElementById('prof-youtube').value = profile.youtube || '';
+      document.getElementById('edit-cv-content').value = profile.cvContent || '';
+    }
+
+    function renderAdminArticles() {
+      const list = document.getElementById('admin-articles-list');
+      list.innerHTML = articles.length ? articles.map(art => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-offwhite border border-slate-200">
+          <div>
+            <div class="font-bold text-navy">${escapeHtml(art.title)}</div>
+            <div class="text-xs text-slate-500 mt-1">${escapeHtml(art.category)} • ${escapeHtml(art.date)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="editArticle('${escapeHtml(art.id)}')" class="px-3.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold transition">تعديل</button>
+            <button onclick="deleteArticle('${escapeHtml(art.id)}')" class="px-3.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-800 text-xs font-bold transition">حذف</button>
+          </div>
+        </div>
+      `).join('') : `<div class="text-sm text-slate-500">لا توجد مقالات منشورة في Firestore بعد.</div>`;
+    }
+
+    window.handlePhotoUpload = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 700 * 1024) {
+        showToast('حجم الصورة كبير، يُفضّل استخدام رابط صورة مباشر', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedPhotoBase64 = reader.result;
+        showToast('تم تجهيز الصورة، اضغط حفظ لتطبيقها');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        document.getElementById('admin-user-email').textContent = user.email || 'مدير الموقع';
+        renderAdminArticles();
+      } else {
+        document.getElementById('admin-login-box').classList.remove('hidden');
+        document.getElementById('admin-dashboard').classList.add('hidden');
+      }
+    });
+
+    window.handleAdminLogin = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        showToast('تم تسجيل الدخول بنجاح');
+      } catch (err) {
+        showToast('خطأ في البريد الإلكتروني أو كلمة المرور', 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.handleAdminLogout = async () => {
+      await signOut(auth);
+      showToast('تم تسجيل الخروج');
+    };
+
+    window.saveArticle = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return showToast('يرجى تسجيل الدخول أولاً', 'error');
+      const id = document.getElementById('edit-article-id').value;
+      const payload = {
+        title: document.getElementById('art-title').value.trim(),
+        category: document.getElementById('art-category').value,
+        summary: document.getElementById('art-excerpt').value.trim(),
+        date: document.getElementById('art-date').value || new Date().toISOString().split('T')[0],
+        content: document.getElementById('art-content').value.trim(),
+        createdAt: Date.now()
+      };
+      try {
+        if (id) {
+          await updateDoc(doc(articlesCol, id), payload);
+          showToast('تم تحديث المقال بنجاح');
+        } else {
+          await addDoc(articlesCol, payload);
+          showToast('تم نشر المقال بنجاح لجميع الزوار');
+        }
+        window.resetArticleForm();
+      } catch (err) {
+        console.error(err);
+        showToast('تحقق من صلاحيات Firestore Rules', 'error');
+      }
+    };
+
+    window.editArticle = (id) => {
+      const art = articles.find(a => a.id === id);
+      if (!art) return;
+      document.getElementById('edit-article-id').value = art.id;
+      document.getElementById('art-title').value = art.title || '';
+      document.getElementById('art-category').value = art.category || 'أصول التربية';
+      document.getElementById('art-excerpt').value = art.summary || '';
+      document.getElementById('art-date').value = art.date || new Date().toISOString().split('T')[0];
+      document.getElementById('art-content').value = art.content || '';
+      document.getElementById('art-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-gold"></i> تعديل المقال';
+      document.getElementById('art-submit-text').textContent = 'حفظ التعديلات';
+      document.getElementById('art-cancel-btn').classList.remove('hidden');
+      window.switchAdminTab('articles');
+    };
+
+    window.deleteArticle = async (id) => {
+      if (!currentUser) return;
+      try {
+        await deleteDoc(doc(articlesCol, id));
+        showToast('تم حذف المقال بنجاح');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر حذف المقال', 'error');
+      }
+    };
+
+    window.resetArticleForm = () => {
+      document.getElementById('article-form').reset();
+      document.getElementById('art-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('edit-article-id').value = '';
+      document.getElementById('art-form-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-gold"></i> نشر مقال جديد';
+      document.getElementById('art-submit-text').textContent = 'نشر المقال';
+      document.getElementById('art-cancel-btn').classList.add('hidden');
+    };
+
+    window.saveProfile = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const urlPhoto = document.getElementById('prof-photo').value.trim();
+      const finalPhoto = uploadedPhotoBase64 || urlPhoto || profile.photoUrl || '';
+
+      const payload = {
+        name: document.getElementById('prof-name').value.trim(),
+        specialty: document.getElementById('prof-specialty').value.trim(),
+        bio: document.getElementById('prof-bio').value.trim(),
+        photoUrl: finalPhoto,
+        scholarUrl: document.getElementById('prof-scholar-url').value.trim(),
+        scholarCitations: document.getElementById('prof-scholar-cit').value.trim(),
+        scholarPubs: document.getElementById('prof-scholar-pubs').value.trim(),
+        scholarHindex: document.getElementById('prof-scholar-hindex').value.trim(),
+        rgUrl: document.getElementById('prof-rg-url').value.trim(),
+        rgReads: document.getElementById('prof-rg-reads').value.trim(),
+        rgPubs: document.getElementById('prof-rg-pubs').value.trim(),
+        rgRecs: document.getElementById('prof-rg-recs').value.trim(),
+        orcidUrl: document.getElementById('prof-orcid-url').value.trim(),
+        orcidId: document.getElementById('prof-orcid-id').value.trim(),
+        email: document.getElementById('prof-email').value.trim(),
+        linkedin: document.getElementById('prof-linkedin').value.trim(),
+        facebook: document.getElementById('prof-facebook').value.trim(),
+        twitter: document.getElementById('prof-twitter').value.trim(),
+        youtube: document.getElementById('prof-youtube').value.trim()
+      };
+      try {
+        await setDoc(profileDocRef, payload, { merge: true });
+        uploadedPhotoBase64 = null;
+        showToast('تم حفظ الملف الشخصي والروابط بنجاح');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء حفظ البيانات', 'error');
+      }
+    };
+
+    window.saveCV = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      try {
+        await setDoc(profileDocRef, { cvContent: document.getElementById('edit-cv-content').value.trim() }, { merge: true });
+        showToast('تم تحديث السيرة الذاتية بنجاح');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء تحديث السيرة الذاتية', 'error');
+      }
+    };
+
+    document.getElementById('art-date').value = new Date().toISOString().split('T')[0];
+
+    onSnapshot(query(articlesCol, orderBy('createdAt', 'desc')), (snap) => {
+      articles = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (currentUser) renderAdminArticles();
+    });
+
+    onSnapshot(profileDocRef, (snap) => {
+      if (snap.exists()) {
+        profile = snap.data();
+        fillProfileForm();
+      }
+    });
+  </script>
+</body>
+</html>
